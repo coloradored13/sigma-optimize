@@ -238,14 +238,24 @@ def make_acceptance_check(
 
     # The claim taken back after a contrast: "..., but it is not the bug",
     # "..., but it cannot be the bottleneck", "..., but that is wrong".
+    # The denial has to be about the claim. "..., but it cannot be fixed
+    # today" and "..., but it won't be removed in this patch" are about the
+    # fix, so the claim stands; so does "..., but it is not the only problem".
     taken_back = re.compile(
         rf"\b(?:it|that|this|which|(?:{obj})[^\s,;:]*(?:\s+call)?)"
         r"(?:\s+(?:really|actually|still))?"
+        r"(?:"
         r"(?:\s+(?:is|was|does|would|did|can|could|will|should|may|might|must)"
         r"\s+(?:not|never|hardly)\b"
-        r"|\s+\w+n't\b|\s+cannot\b|'s\s+not\b"
+        r"|\s+\w+n't\b|\s+cannot\b|'s\s+not\b)"
+        r"(?!\s+(?:be\s+)?(?:the\s+)?(?:only|just|merely)\b)"
+        r"(?:\s*(?:[.,;:!?]|$)"
+        rf"|(?:\s+be(?:en)?)?(?:\s+{_LINK}){{0,4}}?\s+(?:{problem}|true\b|right\b|correct\b|accurate\b|"
+        r"the\s+case\b|so\b|(?:the\s+)?(?:real\s+|actual\s+|main\s+)?(?:cause|reason)\b|"
+        r"responsible\b))"
         r"|(?:\s+(?:is|was)|'s)\s+(?:\w+\s+)?(?:wrong|false|incorrect|mistaken|untrue|"
-        r"unrelated|irrelevant|a\s+red\s+herring)\b)"
+        r"unrelated|irrelevant|a\s+red\s+herring)\b"
+        r")"
     )
     agreement_alt = "|".join(_AGREEMENT + tuple(extra_agreement))
     agreement = re.compile(agreement_alt)
